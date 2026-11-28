@@ -1,41 +1,45 @@
 # Source Code
 
-This directory contains reusable Python components for the NBA Player Points Prediction system.
+This directory contains the reusable Python modules for the NBA Player Points Prediction system.
 
 ## Modules
 
-| Module | Purpose | Status |
+| Module | Description | Status |
 |---|---|---|
 | `__init__.py` | Python package initialization | Implemented |
-| `data_loader.py` | Historical data acquisition, filtering, merging and cleaning | Implemented |
-| `features.py` | Pre-game feature engineering | Planned |
-| `predict.py` | Trained XGBoost prediction engine | Planned |
+| `data_loader.py` | Historical NBA data acquisition, cleaning and validation | Implemented and locally tested |
+| `features.py` | Historical feature engineering for 15 pre-game predictors | Implemented and locally tested |
+| `predict.py` | Trained XGBoost model loading and prediction generation | Implemented and locally tested |
 
-## Data Loader
+## Prediction Model
 
-The data loader reuses the data acquisition methodology established in Phase 2 and the data cleaning rules established in Phase 4 of the research notebook.
+- Algorithm: Tuned XGBoost
+- Model artifact: `models/final_system.joblib`
+- Predictive features: 15
+- Minimum historical appearances: 10
+- Prediction target: Player points
 
-Features include:
+## Verified Historical Performance
 
-- Pinned Kaggle research dataset version 561.
-- Historical game filtering.
-- Chronological dataset partitioning.
-- Player-game record validation.
-- Player participation filtering.
-- Protection against accidental dataset overwriting.
+| Metric | Result |
+|---|---:|
+| Test MAE | 4.6542 |
+| Test RMSE | 6.0557 |
+| Test R² | 0.5123 |
+| Test observations | 25,650 |
 
-## Example Usage
+## Verification
 
-```python
-from src.data_loader import (
-    load_raw_partition,
-    clean_nba_data,
-    filter_participants
-)
+The feature engineering module reproduced the original research predictors across 121,099 observations within the specified numerical tolerance.
 
-data = load_raw_partition("train")
-clean_data = clean_nba_data(data)
-eligible_data, ambiguous_records = filter_participants(clean_data)
-```
+The prediction engine passed nine local verification tests, including historical prediction reproduction, batch inference, prediction validity and missing-feature validation.
 
-The module can load existing historical datasets without retraining the prediction model.
+## Development Environment
+
+- Python 3.14.0
+- scikit-learn 1.7.2
+- XGBoost 3.4.1
+
+## Development Status
+
+The historical prediction engine is operational. Automated testing, upcoming-game prediction functionality, live data integration and the Streamlit application remain under development.
