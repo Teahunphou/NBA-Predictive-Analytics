@@ -147,6 +147,25 @@ Historical prediction demonstrations and experimental results are included in th
 - Expected playing time estimation
 - Additional targets: rebounds and assists
 - Model monitoring and automated testing
+  
+## Repository Structure
+
+| Directory or File | Description |
+|---|---|
+| `notebooks/` | Complete machine learning research notebook |
+| `models/` | Trained XGBoost pipeline and model documentation |
+| `data/` | Dataset source and acquisition instructions |
+| `docs/` | Machine learning methodology |
+| `results/` | Selected experimental results |
+| `requirements.txt` | Python dependencies |
+| `python_version.txt` | Research Python environment |
+| `LICENSE` | Project source code license |
+
+## Development Status
+
+The machine learning research workflow and trained XGBoost prediction system have been developed.
+
+Reusable Python modules, automated testing, live data integration and an interactive prediction application are planned for future development.
 
 ## Contributors
 
