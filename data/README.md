@@ -36,6 +36,14 @@ The notebook generates the following local directories during execution:
 
 The full raw and processed datasets are not distributed through this repository.
 
+## Research Dataset Version
+
+The original research used version 561 of the Kaggle Historical NBA Data and Player Box Scores dataset.
+
+The research notebook specifies this dataset version to support reproducibility of the published experiments.
+
+Future application development may use more recent dataset versions to support upcoming-game predictions.
+
 ## Reproducibility
 
 The reported results were obtained using a specific historical dataset snapshot. Updated versions of the source dataset may produce different results.
