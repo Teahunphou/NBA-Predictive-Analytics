@@ -1,0 +1,30 @@
+{
+    "random_state": 42,
+    "cv_folds": 5,
+    "primary_metric": "MAE",
+    "target": "points",
+    "features": [
+        "previous_points",
+        "points_avg_5",
+        "points_avg_10",
+        "numMinutes_avg_5",
+        "fieldGoalsAttempted_avg_5",
+        "freeThrowsAttempted_avg_5",
+        "assists_avg_5",
+        "reboundsTotal_avg_5",
+        "points_per_minute_5",
+        "shooting_efficiency_5",
+        "points_std_5",
+        "days_since_last_game",
+        "home",
+        "playerteamName",
+        "opponentteamName"
+    ],
+    "best_initial_model": "Linear Regression",
+    "shortlisted_models": [
+        "Linear Regression",
+        "XGBoost"
+    ],
+    "sklearn_version": "1.7.2",
+    "xgboost_version": "3.4.1"
+}
