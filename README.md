@@ -1,18 +1,22 @@
 # NBA Predictive Analytics
 
-**An end-to-end machine learning project for predicting NBA player scoring performance using historical basketball statistics.**
+**An end-to-end machine learning application for predicting NBA player scoring performance using historical basketball statistics.**
 
-![Python](https://img.shields.io/badge/Python-3-blue)
+![Python](https://img.shields.io/badge/Python-3.14-blue)
 ![Machine Learning](https://img.shields.io/badge/Machine%20Learning-XGBoost-orange)
+![Streamlit](https://img.shields.io/badge/Streamlit-Application-red)
+![Tests](https://img.shields.io/badge/Tests-19%20Passed-brightgreen)
 ![License](https://img.shields.io/badge/License-MIT-green)
 
 ## Overview
 
-NBA Predictive Analytics is an educational and research-oriented machine learning project designed to predict how many points an NBA player will score in their next game.
+NBA Predictive Analytics is an educational and research-oriented machine learning project designed to estimate individual NBA player points using historical performance and pre-game information.
 
-The project combines historical player performance, shooting opportunities, playing time and matchup information to generate statistical predictions.
+The project combines historical scoring performance, shooting opportunities, playing time and matchup information to generate statistical predictions.
 
-It also investigates whether machine learning can outperform conventional historical scoring averages.
+It investigates whether machine learning can outperform conventional historical scoring averages and translates the research findings into a reusable prediction system and interactive Streamlit application.
+
+The current application supports retrospective predictions for historical NBA games.
 
 ## Project Highlights
 
@@ -21,46 +25,111 @@ It also investigates whether machine learning can outperform conventional histor
 - 121,099 prepared observations
 - 15 pre-game predictors
 - Chronological training, validation and testing
-- Hyperparameter optimization
+- Time-aware cross-validation
+- Model comparison and hyperparameter optimization
 - Pretrained XGBoost prediction pipeline
 - Feature importance and prediction error analysis
 - Bootstrap confidence interval estimation
+- Modular Python architecture
+- 19 successfully executed automated tests
+- Interactive Streamlit dashboard
+
+## Application
+
+The Streamlit application provides four interactive sections:
+
+| Section | Description |
+|---|---|
+| Overview | Research objectives, dataset statistics and chronological evaluation |
+| Player Prediction | Historical player and game selection with predicted and actual points |
+| Model Performance | Evaluation metrics, model comparisons and confidence intervals |
+| Methodology | Feature engineering, research methodology, limitations and model documentation |
+
+The application loads the existing trained XGBoost pipeline without requiring model retraining.
 
 ## Model Performance
 
-The final model is Tuned XGBoost.
+The final prediction model is Tuned XGBoost.
+
+### Historical Test Performance
 
 | Metric | 10-Game Baseline | Tuned XGBoost |
 |---|---:|---:|
-| MAE | 4.7141 | 4.6542 |
-| RMSE | 6.1760 | 6.0557 |
-| R² | 0.4927 | 0.5123 |
+| MAE | 4.7141 | **4.6542** |
+| RMSE | 6.1760 | **6.0557** |
+| R² | 0.4927 | **0.5123** |
 
 The final model reduced MAE by approximately 1.27% compared with the historical scoring baseline.
 
-The 95% bootstrap confidence interval for the absolute MAE improvement was approximately 0.0397 to 0.0845 points.
+The 95% weekly block bootstrap confidence interval for test MAE was approximately 4.5691 to 4.7439 points.
+
+The 95% bootstrap confidence interval for the absolute MAE improvement over the baseline was approximately 0.0397 to 0.0845 points.
 
 The improvement is positive but practically modest.
 
+### Validation Model Comparison
+
+| Model | MAE | RMSE | R² |
+|---|---:|---:|---:|
+| Linear Regression (Clipped) | 4.6989 | 6.1171 | 0.5188 |
+| Decision Tree | 6.7152 | 8.8738 | -0.0125 |
+| Random Forest | 4.7757 | 6.1978 | 0.5061 |
+| Tuned XGBoost | **4.6945** | **6.0971** | **0.5220** |
+
+MAE is the primary evaluation metric, with RMSE and R² used as complementary measures.
+
 ## Data Source
 
-Historical NBA Data and Player Box Scores:
+The project uses the Historical NBA Data and Player Box Scores dataset, version 561.
 
-https://www.kaggle.com/datasets/eoinamoore/historical-nba-data-and-player-box-scores
+[Historical NBA Data and Player Box Scores — Kaggle](https://www.kaggle.com/datasets/eoinamoore/historical-nba-data-and-player-box-scores/versions/561)
 
-The project uses historical player statistics and game information to construct predictive features.
+Historical player statistics and game information are used to construct predictive features.
 
-Training: 2021–2024
+### Dataset Partitions
 
-Validation: 2024–2025
+| Partition | NBA Seasons | Prepared Observations |
+|---|---|---:|
+| Training | 2021–22 to 2023–24 | 70,224 |
+| Validation | 2024–25 | 25,225 |
+| Testing | 2025–26 | 25,650 |
+| **Total** | **Five seasons** | **121,099** |
 
-Testing: 2025–2026
+The dataset is partitioned chronologically to preserve the temporal ordering of basketball games.
 
-Raw data is subject to its original source's licensing and distribution conditions.
+Raw and processed datasets are excluded from the GitHub repository. Refer to `data/README.md` and the research notebook for data acquisition and preparation instructions.
+
+Third-party data remains subject to its original licensing and distribution conditions.
+
+## Feature Engineering
+
+The prediction system uses 15 pre-game predictors derived from historical player performance and matchup information.
+
+| Feature | Description |
+|---|---|
+| `previous_points` | Points scored in the previous appearance |
+| `points_avg_5` | Average points over the previous five appearances |
+| `points_avg_10` | Average points over the previous ten appearances |
+| `numMinutes_avg_5` | Recent average playing time |
+| `fieldGoalsAttempted_avg_5` | Recent average field goal attempts |
+| `freeThrowsAttempted_avg_5` | Recent average free throw attempts |
+| `assists_avg_5` | Recent average assists |
+| `reboundsTotal_avg_5` | Recent average rebounds |
+| `points_per_minute_5` | Recent scoring rate per minute |
+| `shooting_efficiency_5` | Recent shooting efficiency |
+| `points_std_5` | Recent scoring variability |
+| `days_since_last_game` | Days since the previous appearance |
+| `home` | Home or away indicator |
+| `playerteamName` | Player's team |
+| `opponentteamName` | Opposing team |
+
+Historical statistics are shifted before rolling calculations to prevent current-game statistics from entering the predictive features.
+
+Players must have at least ten previous eligible appearances.
 
 ## Machine Learning Methodology
 
-The project follows an eight-phase end-to-end machine learning workflow inspired by Aurélien Géron's Hands-On Machine Learning.
+The project follows an eight-phase end-to-end machine learning workflow inspired by Aurélien Géron's *Hands-On Machine Learning with Scikit-Learn, Keras, and TensorFlow*.
 
 1. Look at the Big Picture
 2. Get the Data
@@ -71,28 +140,80 @@ The project follows an eight-phase end-to-end machine learning workflow inspired
 7. Analyze Errors and Draw Conclusions
 8. Present and Document the Project
 
-The evaluated algorithms include Linear Regression, Decision Tree, Random Forest, regularized linear models, XGBoost and Voting Regression.
+The final research notebook focuses on four regression algorithms:
+
+- Linear Regression
+- Decision Tree
+- Random Forest
+- XGBoost
+
+The original research also investigated regularized linear models and Voting Regression.
 
 Tuned XGBoost was selected for its strong standalone validation performance and competitive predictive accuracy.
 
-The final model selection was revised after the original Voting Ensemble evaluation. The revised test results therefore represent a post-hoc comparison rather than a fresh independent holdout evaluation.
+The final model selection was revised after the original Voting Ensemble evaluation. Therefore, the revised XGBoost test results represent a post-hoc historical comparison rather than a fresh independent holdout evaluation.
+
+## System Architecture
+
+The application separates data processing, feature engineering, prediction and presentation into reusable components.
+
+| Component | Responsibility |
+|---|---|
+| `src/data_loader.py` | Historical data acquisition, cleaning and filtering |
+| `src/features.py` | Historical feature engineering |
+| `models/final_system.joblib` | Trained preprocessing and XGBoost pipeline |
+| `src/predict.py` | Model loading, validation and prediction |
+| `app.py` | Interactive Streamlit application |
+| `tests/` | Automated system verification |
+
+Data processing and feature engineering produce model-ready predictors, which are passed into the pretrained prediction pipeline. The Streamlit application provides the user interface for historical inference and result visualization.
+
+## Technologies
+
+| Technology | Purpose |
+|---|---|
+| Python | Primary programming language |
+| pandas | Data processing and manipulation |
+| NumPy | Numerical computation |
+| scikit-learn | Preprocessing, model training and evaluation |
+| XGBoost | Gradient-boosted regression |
+| SciPy | Statistical computation |
+| Matplotlib | Research visualization |
+| Seaborn | Exploratory data visualization |
+| KaggleHub | Dataset acquisition |
+| Joblib | Model serialization |
+| Streamlit | Interactive web application |
+| Altair | Interactive dashboard visualization |
+| unittest | Automated testing |
+| Jupyter Notebook | Machine learning experimentation |
+| GitHub | Source code management and documentation |
 
 ## Installation
 
-Clone the repository:
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/Teahunphou/NBA-Predictive-Analytics.git
 cd NBA-Predictive-Analytics
 ```
 
-Create a virtual environment:
+### 2. Create a Virtual Environment
+
+The original development and testing environment uses Python 3.14.0.
 
 ```bash
-python -m venv .venv
+python3.14 -m venv .venv
 ```
 
-Activate the environment on macOS or Linux:
+On Windows, use:
+
+```powershell
+py -3.14 -m venv .venv
+```
+
+### 3. Activate the Virtual Environment
+
+On macOS or Linux:
 
 ```bash
 source .venv/bin/activate
@@ -104,68 +225,189 @@ On Windows:
 .venv\Scripts\Activate.ps1
 ```
 
-Install dependencies:
+### 4. Install Dependencies
 
 ```bash
 python -m pip install -r requirements.txt
 ```
 
-## Getting Started
+The pretrained model was created using scikit-learn 1.7.2 and XGBoost 3.4.1. Matching library versions are important when loading the serialized pipeline.
 
-The research notebook documents data collection, feature engineering, model training, optimization and evaluation.
+Only load serialized model artifacts from trusted sources.
 
-The pretrained model is stored in `models/final_system.joblib`.
+### 5. Prepare the Historical Data
 
-To generate predictions, provide the required 15 features in a pandas DataFrame using the same feature engineering methodology applied during training.
+Follow the data acquisition instructions in `data/README.md` and execute the relevant data preparation sections of the research notebook.
 
-Predictions are conditional on the player participating in the game and having at least ten previous appearances.
+The full historical dashboard requires the locally prepared research datasets.
+
+Raw and processed datasets are not included in the repository.
+
+## Running the Application
+
+After installing the dependencies and preparing the required historical datasets, launch the Streamlit application from the project root:
+
+```bash
+python -m streamlit run app.py
+```
+
+Open the following address in your browser:
+
+http://localhost:8501
+
+Navigate to Player Prediction, select an eligible player and historical game, and generate a prediction.
+
+The application runs locally. A publicly hosted deployment is not currently provided.
 
 ## Example Prediction
 
-A historical demonstration used Kevin Durant's matchup against the Oklahoma City Thunder on October 21, 2025.
+A historical demonstration uses Kevin Durant's game against the Oklahoma City Thunder on October 21, 2025.
 
-The example illustrates how recent player statistics can be transformed into a next-game points prediction.
+| Attribute | Result |
+|---|---|
+| Player | Kevin Durant |
+| Team | Houston Rockets |
+| Opponent | Oklahoma City Thunder |
+| Game date | October 21, 2025 |
+| Model | Tuned XGBoost |
+| Predicted points | 20.35 |
+| Actual points | 23 |
+| Absolute error | 2.65 |
 
-Historical prediction demonstrations and experimental results are included in the project notebook.
+The prediction uses historical pre-game features. Actual points are used only for retrospective evaluation and are not supplied as a model predictor.
+
+This example was successfully reproduced using both the standalone prediction engine and the Streamlit application.
+
+## Automated Testing
+
+The project includes automated unit and research integration tests covering data processing, feature engineering and model inference.
+
+| Test Module | Tests | Status |
+|---|---:|---|
+| `test_data_loader.py` | 6 | Passed |
+| `test_features.py` | 5 | Passed |
+| `test_predict.py` | 8 | Passed |
+| **Total** | **19** | **Passed** |
+
+Testing covers:
+
+- Historical dataset counts and chronological partitions
+- Data cleaning and duplicate detection
+- Player participation rules
+- Historical feature parity
+- Rolling feature calculations
+- Selected data leakage safeguards
+- Player history isolation
+- Model metadata and feature ordering
+- Single and batch prediction consistency
+- Prediction validity and non-negative clipping
+- Invalid and missing input handling
+- Reproduction of historical test performance
+
+Run the automated tests from the project root:
+
+```bash
+python -m unittest discover -s tests -p "test_*.py" -v
+```
+
+All 19 tests passed in the original development environment with the required local research datasets.
+
+The feature engineering module reproduced the original research predictors across 121,099 observations within the specified numerical tolerance.
+
+The prediction engine reproduced all 25,650 historical test predictions and the reported evaluation metrics to four decimal places.
+
+## Repository Structure
+
+```text
+NBA-Predictive-Analytics/
+├── data/
+│   └── README.md
+├── docs/
+│   └── methodology.md
+├── models/
+│   ├── final_system.joblib
+│   ├── model_card.md
+│   └── README.md
+├── notebooks/
+│   ├── NBA_Player_Points_Prediction.ipynb
+│   └── README.md
+├── results/
+│   ├── phase5/
+│   ├── phase6/
+│   ├── phase7/
+│   ├── phase8/
+│   └── README.md
+├── src/
+│   ├── __init__.py
+│   ├── data_loader.py
+│   ├── features.py
+│   ├── predict.py
+│   └── README.md
+├── tests/
+│   ├── test_data_loader.py
+│   ├── test_features.py
+│   ├── test_predict.py
+│   └── README.md
+├── .gitignore
+├── app.py
+├── LICENSE
+├── README.md
+├── requirements.txt
+└── python_version.txt
+```
 
 ## Limitations
 
 - Predictions are conditional on player participation.
-- At least ten prior appearances are required.
+- At least ten prior eligible appearances are required.
 - Injuries and expected lineup changes are not explicitly modeled.
 - Actual future playing time is unknown.
 - Exceptional scoring performances remain difficult to predict.
 - The improvement over historical scoring averages is modest.
-- Upcoming-game predictions require updated historical data.
+- The final XGBoost test evaluation is a post-hoc comparison.
+- Historical evaluation does not establish live prediction performance.
+- Upcoming-game predictions require updated data and additional feature generation functionality.
+- Aggregate bootstrap confidence intervals do not represent individual game prediction intervals.
+- Independent installation and public deployment validation remain outstanding.
 
 ## Roadmap
 
-- Reusable Python prediction modules
-- Interactive Streamlit application
-- Automated historical data updates
-- Injury and player availability information
-- Expected playing time estimation
-- Additional targets: rebounds and assists
-- Model monitoring and automated testing
-  
-## Repository Structure
+### Completed Development
 
-| Directory or File | Description |
-|---|---|
-| `notebooks/` | Complete machine learning research notebook |
-| `models/` | Trained XGBoost pipeline and model documentation |
-| `data/` | Dataset source and acquisition instructions |
-| `docs/` | Machine learning methodology |
-| `results/` | Selected experimental results |
-| `requirements.txt` | Python dependencies |
-| `python_version.txt` | Research Python environment |
-| `LICENSE` | Project source code license |
+- [x] End-to-end machine learning research
+- [x] Exploratory data analysis
+- [x] Historical feature engineering
+- [x] Regression model comparison
+- [x] Hyperparameter optimization
+- [x] Prediction error analysis
+- [x] Model serialization
+- [x] GitHub repository organization
+- [x] Reusable data loading module
+- [x] Reusable feature engineering module
+- [x] Standalone prediction engine
+- [x] Automated testing
+- [x] Interactive Streamlit application
+- [x] Local historical prediction verification
+
+### Future Enhancements
+
+- [ ] Public web application deployment
+- [ ] Automated historical data updates
+- [ ] Upcoming-game prediction functionality
+- [ ] Live NBA data integration
+- [ ] Injury and player availability information
+- [ ] Expected playing time estimation
+- [ ] Additional prediction targets: rebounds and assists
+- [ ] Continuous integration and automated testing workflows
+- [ ] Model monitoring and periodic retraining
 
 ## Development Status
 
-The machine learning research workflow and trained XGBoost prediction system have been developed.
+The machine learning research workflow, trained XGBoost pipeline, reusable Python modules, automated testing suite and interactive Streamlit application have been implemented and successfully exercised in the local development environment.
 
-Reusable Python modules, automated testing, live data integration and an interactive prediction application are planned for future development.
+The project currently functions as a locally executable end-to-end historical NBA player points prediction system.
+
+Public hosting, live data integration and upcoming-game prediction functionality are planned as future enhancements.
 
 ## Contributors
 
@@ -178,10 +420,10 @@ Originally developed for DTSC 3601: Data Science Studio 3 — Predictive Analysi
 
 ## License
 
-Project source code is licensed under the MIT License. See LICENSE for details.
+Project source code is licensed under the MIT License. See [LICENSE](LICENSE) for details.
 
-Third-party NBA data remains subject to its original licensing conditions.
+Third-party NBA data remains subject to its original licensing and distribution conditions.
 
 ## Disclaimer
 
-This project is intended for educational and research purposes. Predictions are statistical estimates and are not guaranteed outcomes or betting recommendations.
+This project is intended for educational and research purposes. Predictions are uncertain statistical estimates and are not guaranteed outcomes or betting recommendations.
