@@ -1,39 +1,15 @@
-# Python cache
-__pycache__/
-*.pyc
-*.pyo
+# Generated intermediate models
+models/*.joblib
+!models/final_system.joblib
 
-# Virtual environments
-.venv/
-venv/
-env/
+# Full observation-level research exports
+results/**/validation_predictions.csv
+results/**/final_test_predictions.csv
+results/**/validation_error_analysis.csv
+results/**/test_error_analysis.csv
 
-# Jupyter Notebook
-.ipynb_checkpoints/
+# Additional player-level results
+results/**/largest_prediction_errors.csv
 
-# IDE settings
-.vscode/
-.idea/
-
-# Operating system files
-.DS_Store
-Thumbs.db
-
-# Credentials
-.env
-.env.*
-!.env.example
-kaggle.json
-
-# Large datasets
-data/raw/
-data/processed/
-
-# Temporary files and archives
-*.zip
-*.log
-*.tmp
-
-# Testing
-.pytest_cache/
-.coverage
+# Streamlit credentials
+.streamlit/secrets.toml
