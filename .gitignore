@@ -1,3 +1,18 @@
+# Local research datasets
+data/raw/
+data/processed/
+
+# Python caches
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
 # Generated intermediate models
 models/*.joblib
 !models/final_system.joblib
@@ -7,9 +22,19 @@ results/**/validation_predictions.csv
 results/**/final_test_predictions.csv
 results/**/validation_error_analysis.csv
 results/**/test_error_analysis.csv
-
-# Additional player-level results
 results/**/largest_prediction_errors.csv
 
-# Streamlit credentials
+# Credentials and environment variables
 .streamlit/secrets.toml
+.env
+.env.*
+!.env.example
+kaggle.json
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Editor settings
+.vscode/
+.idea/
