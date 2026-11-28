@@ -165,6 +165,7 @@ The application separates data processing, feature engineering, prediction and p
 | `src/predict.py` | Model loading, validation and prediction |
 | `app.py` | Interactive Streamlit application |
 | `tests/` | Automated system verification |
+| `prepare_data.py` | Automated dataset acquisition, preparation and validation |
 
 Data processing and feature engineering produce model-ready predictors, which are passed into the pretrained prediction pipeline. The Streamlit application provides the user interface for historical inference and result visualization.
 
