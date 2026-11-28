@@ -1,0 +1,4 @@
+Tolerance,Tuned XGBoost (%)
+Within ±2 points,27.192982456140353
+Within ±5 points,63.58284600389864
+Within ±10 points,90.729044834308
