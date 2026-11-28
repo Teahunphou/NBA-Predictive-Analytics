@@ -237,11 +237,30 @@ Only load serialized model artifacts from trusted sources.
 
 ### 5. Prepare the Historical Data
 
-Follow the data acquisition instructions in `data/README.md` and execute the relevant data preparation sections of the research notebook.
+Run the automated data preparation script from the
+project root:
 
-The full historical dashboard requires the locally prepared research datasets.
+```bash
+python prepare_data.py
+```
 
-Raw and processed datasets are not included in the repository.
+The script is designed to:
+
+- Acquire Kaggle dataset version 561 when required.
+- Reuse existing raw datasets.
+- Clean and filter historical player statistics.
+- Generate the 15 pre-game predictors.
+- Create the training, validation and testing datasets.
+- Verify dataset sizes and existing processed files.
+- Protect existing datasets against accidental overwriting.
+
+No model retraining is required.
+
+Raw and processed datasets are intentionally excluded
+from the GitHub repository and generated locally.
+
+Dataset acquisition depends on Kaggle availability,
+network access and applicable dataset permissions.
 
 ## Running the Application
 
