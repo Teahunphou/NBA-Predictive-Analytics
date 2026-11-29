@@ -1,4 +1,4 @@
-"""Local historical NBA player points dashboard. Run with streamlit run app.py."""
+"""Local historical NBA player points dashboard. Run with streamlit run app_local.py."""
 from pathlib import Path
 
 import altair as alt
