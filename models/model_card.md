@@ -82,6 +82,73 @@ holdout evaluation.
 
 Only load serialized model files from trusted sources.
 
+
+## AWS Serverless Deployment
+
+The trained Tuned XGBoost pipeline is deployed using
+AWS SageMaker Serverless Inference.
+
+| Component | Configuration |
+|---|---|
+| AWS region | us-east-2 (Ohio) |
+| Inference endpoint | nba-xgboost-serverless |
+| Inference memory | 3,072 MB |
+| Maximum concurrency | 1 |
+| Provisioned concurrency | None |
+| Model storage | Amazon S3 |
+| Container registry | Amazon ECR |
+| Historical feature retrieval | Amazon Athena |
+| Request orchestration | AWS Lambda |
+| API access | Amazon API Gateway |
+| Authentication | AWS IAM / SigV4 |
+
+The default Streamlit application sends authenticated
+prediction requests to the AWS backend.
+
+An alternative local application loads the same trained
+model without requiring AWS access.
+
+Model training was performed separately in the research
+environment. No retraining is required for inference.
+
+## Deployment Verification
+
+Final system testing was conducted on November 28, 2026,
+following a fresh GitHub installation.
+
+| Verification | Result |
+|---|---|
+| Prepared observations reproduced | 121,099 |
+| Data loader tests | 6/6 passed |
+| Feature engineering tests | 5/5 passed |
+| Prediction tests | 8/8 passed |
+| API integration and security checks | 5/5 passed |
+| Total tests | 24/24 passed |
+
+### Verified Historical Prediction
+
+| Attribute | Result |
+|---|---|
+| Player | Kevin Durant |
+| Game date | October 21, 2025 |
+| Predicted points | 20.35 |
+| Actual points | 23.00 |
+| Absolute error | 2.65 |
+| Inference | AWS SageMaker Serverless |
+
+## Operational Limitations
+
+- The deployed API supports eligible historical games.
+- Upcoming-game forecasting is not implemented.
+- Live NBA data ingestion is not implemented.
+- The Streamlit frontend runs locally.
+- AWS inference requires authorized credentials.
+- Serverless cold starts may increase response latency.
+- AWS usage may incur charges.
+- Public website deployment is intentionally deferred.
+- Individual prediction uncertainty intervals are not provided.
+- Automated API checks do not constitute a comprehensive security audit.
+
 ## Disclaimer
 
 Predictions are statistical estimates and are not
