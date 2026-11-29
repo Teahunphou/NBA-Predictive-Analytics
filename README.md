@@ -355,6 +355,35 @@ Open http://localhost:8501 and use the same player and game selection workflow. 
 Neither option is a publicly hosted website. The AWS inference service may incur charges for the deploying account, and availability depends on the maintainers keeping the resources active.
 
 
+## Prediction API
+
+The deployed prediction API provides authenticated access
+to the trained Tuned XGBoost model.
+
+| Property | Configuration |
+|---|---|
+| Endpoint | https://enictbb2dh.execute-api.us-east-2.amazonaws.com/predict |
+| HTTP method | POST |
+| AWS region | us-east-2 |
+| Authentication | AWS IAM / Signature Version 4 |
+| Content type | application/json |
+| Required inputs | Player ID and game date |
+| Response format | JSON |
+| Prediction model | Tuned XGBoost |
+
+Example request:
+
+```json
+{
+    "player_id": "201142",
+    "game_date": "2025-10-21"
+}
+```
+
+The API is not anonymously accessible.
+Authorized AWS credentials are required.
+
+
 ### Quick Start — Direct API Access for New Users
 
 Students, professors, researchers and developers can
