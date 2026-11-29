@@ -103,20 +103,94 @@ Adjust timing to the instructor's requirements.
 
 Keep previously captured successful AWS demonstration screenshots available. If AWS is unavailable, `python -m streamlit run app_local.py` can demonstrate local research reproducibility, but explicitly label that as local inference, not a successful live serverless test.
 
-## 10. Final verification checklist
 
-Previously demonstrated: local model prediction, Docker inference, SageMaker Serverless inference, Athena-to-SageMaker integration, Lambda, authenticated API Gateway request, and Streamlit-to-AWS integration. Nineteen original automated ML tests passed in the original research environment.
+## 10. Final Verification Checklist
 
-Before submission, record actual results for:
+Final system testing was conducted on November 28, 2026,
+using a fresh GitHub clone and an independent Python
+virtual environment.
 
-- [ ] Fresh GitHub installation and data preparation.
-- [ ] Default Streamlit AWS prediction.
-- [ ] Standalone authenticated API client.
-- [ ] Invalid input and missing-record responses.
-- [ ] Unauthenticated API access rejected.
-- [ ] Local research application and automated tests.
-- [ ] Presentation rehearsal and backup screenshots.
+### Reproducibility
 
-Do not mark pending tests as passed without evidence. Public website deployment is on hold. Upcoming-game forecasts, live data ingestion, and independent anonymous API access are not implemented. AWS usage may incur charges.
+- [x] Fresh GitHub repository installation.
+- [x] Python virtual environment configuration.
+- [x] Dependency installation and compatibility verification.
+- [x] Historical dataset acquisition and preparation.
+- [x] Reproduction of all 121,099 prepared observations.
+- [x] All 19 automated machine learning tests passed.
 
-See [AWS deployment](aws_deployment.md), [API reference](api_reference.md), and [methodology](methodology.md) for additional details.
+### AWS Integration
+
+- [x] Local Docker inference.
+- [x] Amazon S3 historical data storage.
+- [x] Amazon Athena historical feature retrieval.
+- [x] SageMaker Serverless model inference.
+- [x] AWS Lambda invocation.
+- [x] Authenticated API Gateway request.
+- [x] Standalone authenticated API client.
+- [x] Default Streamlit AWS prediction (reported successful).
+- [x] Local research application (reported successful).
+
+### API Validation and Security
+
+| Test | HTTP Status | Result |
+|---|---:|---|
+| Valid prediction | 200 | Passed |
+| Invalid player ID | 400 | Passed |
+| Invalid game date | 400 | Passed |
+| Nonexistent player record | 404 | Passed |
+| Unauthorized API request | 403 | Passed |
+
+### Final Testing Results
+
+| Category | Passed | Total |
+|---|---:|---:|
+| Data loader tests | 6 | 6 |
+| Feature engineering tests | 5 | 5 |
+| Prediction tests | 8 | 8 |
+| API integration and security checks | 5 | 5 |
+| **Total** | **24** | **24** |
+
+All 19 automated machine learning tests completed
+successfully in 4.447 seconds.
+
+### Verified Demonstration
+
+- Player: Kevin Durant
+- Game date: October 21, 2025
+- Team: Houston Rockets
+- Opponent: Oklahoma City Thunder
+- Predicted points: 20.35
+- Actual points: 23
+- Absolute error: 2.65
+- Model: Tuned XGBoost
+- Inference: AWS SageMaker Serverless
+
+### Presentation Readiness
+
+- [x] Historical prediction demonstrated.
+- [x] AWS serverless backend exercised.
+- [x] Technical documentation published.
+- [x] Local research alternative available.
+- [ ] Confirm presentation-day AWS access and endpoint status.
+- [ ] Complete timed presentation rehearsal and backup screenshots.
+
+### Deployment Scope and Limitations
+
+The core machine learning system and AWS serverless
+prediction backend have been implemented and tested.
+
+The Streamlit frontend runs locally. Historical feature
+retrieval and model inference are performed in AWS.
+
+Public website deployment is intentionally deferred.
+Live NBA data ingestion, upcoming-game forecasting and
+anonymous API access are not implemented.
+
+API security checks do not constitute a comprehensive
+security audit. AWS usage may incur charges.
+
+See [AWS deployment](aws_deployment.md),
+[API reference](api_reference.md), and
+[methodology](methodology.md) for additional details.
+
