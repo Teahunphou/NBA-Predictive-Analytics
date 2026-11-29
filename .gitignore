@@ -1,3 +1,4 @@
+
 # Local research datasets
 data/raw/
 data/processed/
@@ -7,6 +8,7 @@ __pycache__/
 *.py[cod]
 .ipynb_checkpoints/
 .pytest_cache/
+.coverage
 
 # Virtual environments
 .venv/
@@ -30,6 +32,25 @@ results/**/largest_prediction_errors.csv
 .env.*
 !.env.example
 kaggle.json
+
+# AWS credentials and sensitive files
+.aws/
+credentials
+aws_credentials*
+aws_secrets*
+*.pem
+*.key
+*.p12
+*.pfx
+
+# AWS generated deployment artifacts
+model.tar.gz
+*.zip
+*.log
+*.tmp
+
+# Local application backups
+app_local_backup.py
 
 # Operating system files
 .DS_Store
