@@ -19,6 +19,22 @@ It investigates whether machine learning can outperform conventional historical 
 
 The current application supports retrospective predictions for historical NBA games. The default Streamlit dashboard invokes an authenticated AWS serverless prediction backend; an alternative local dashboard preserves independent research reproducibility.
 
+
+## Quick Start
+
+Choose the method that best fits your needs.
+
+| Usage Method | Best For | AWS Access Required |
+|---|---|---|
+| [Local Dashboard](#option-b--local-research-inference-no-aws-account-required) | Students and researchers | No |
+| [AWS Serverless Dashboard](#option-a--aws-serverless-inference-default) | Professors and authorized collaborators | Yes |
+| [Direct API Access](#quick-start--direct-api-access-for-new-users) | Developers and independent applications | Yes |
+| [API Reference](docs/api_reference.md) | Technical integration | Yes, for execution |
+| [Demonstration Guide](docs/demo_guide.md) | Academic evaluation | Yes, for AWS demonstration |
+
+No model retraining is required for any of the three
+prediction methods.
+
 ## Project Highlights
 
 - Five NBA regular seasons of historical data
@@ -338,38 +354,254 @@ Open http://localhost:8501 and use the same player and game selection workflow. 
 
 Neither option is a publicly hosted website. The AWS inference service may incur charges for the deploying account, and availability depends on the maintainers keeping the resources active.
 
-## Prediction API
 
-- Method: `POST`
-- URL: `https://enictbb2dh.execute-api.us-east-2.amazonaws.com/predict`
-- Region: `us-east-2`
-- Authentication: AWS IAM / Signature Version 4 (`execute-api`)
-- Content type: `application/json`
+### Quick Start — Direct API Access for New Users
 
-Example request body:
+Students, professors, researchers and developers can
+invoke the deployed prediction model directly through
+the authenticated HTTPS API.
 
-```json
-{"player_id": "201142", "game_date": "2025-10-21"}
+You do not need to download the NBA dataset, clone the
+GitHub repository, install Streamlit, download the trained
+model or configure your own SageMaker endpoint.
+
+#### Step 1 — Request API Access
+
+Contact the project maintainers to request authorized
+AWS API access.
+
+The API requires an AWS identity with restricted
+`execute-api:Invoke` permission for `POST /predict`.
+
+The endpoint URL alone does not grant access.
+Use temporary, least-privilege credentials following
+the authentication instructions provided by the maintainers.
+
+Never use shared root credentials or commit access keys
+to source code.
+
+#### Step 2 — Install Required Software
+
+Install:
+
+- Python: https://www.python.org/downloads/
+- AWS CLI v2, if required for your authentication workflow:
+  https://aws.amazon.com/cli/
+
+VS Code is optional.
+
+#### Step 3 — Create an Independent Python Project
+
+On macOS or Linux:
+
+```bash
+mkdir nba-api-test
+cd nba-api-test
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+On Windows PowerShell:
+
+```powershell
+mkdir nba-api-test
+cd nba-api-test
+py -m venv .venv
+.venv\Scripts\Activate.ps1
+```
+
+Install the minimal API dependencies:
+
+```bash
+python -m pip install "boto3[crt]==1.44.13" requests==2.32.5
+```
+
+The full machine learning dependencies are not required
+for direct API consumption.
+
+#### Step 4 — Authenticate
+
+Follow the authentication instructions provided by
+the project maintainers.
+
+For an identity configured for AWS CLI browser login:
+
+```bash
+aws login --region us-east-2
+```
+
+Verify your AWS identity:
+
+```bash
+aws sts get-caller-identity --region us-east-2
+```
+
+Successful identity verification does not automatically
+grant permission to invoke the API.
+
+#### Step 5 — Create a Python API Client
+
+Create a file named `test_api.py` and insert:
+
+```python
+import json
+import boto3
+import requests
+
+from botocore.auth import SigV4Auth
+from botocore.awsrequest import AWSRequest
+
+REGION = "us-east-2"
+
+API_URL = (
+    "https://enictbb2dh.execute-api."
+    "us-east-2.amazonaws.com/predict"
+)
+
+
+def predict_points(player_id, game_date):
+    payload = json.dumps({
+        "player_id": str(player_id),
+        "game_date": game_date
+    })
+
+    session = boto3.Session(region_name=REGION)
+    credentials = session.get_credentials()
+
+    if credentials is None:
+        raise RuntimeError(
+            "Authorized AWS credentials are required."
+        )
+
+    request = AWSRequest(
+        method="POST",
+        url=API_URL,
+        data=payload,
+        headers={
+            "Content-Type": "application/json"
+        }
+    )
+
+    SigV4Auth(
+        credentials.get_frozen_credentials(),
+        "execute-api",
+        REGION
+    ).add_auth(request)
+
+    response = requests.post(
+        API_URL,
+        data=payload,
+        headers=dict(request.headers.items()),
+        timeout=40
+    )
+
+    response.raise_for_status()
+    return response.json()
+
+
+if __name__ == "__main__":
+    player_id = input("Enter NBA player ID: ")
+    game_date = input("Enter game date (YYYY-MM-DD): ")
+
+    try:
+        result = predict_points(player_id, game_date)
+        print(json.dumps(result, indent=4))
+
+    except requests.HTTPError as exc:
+        print("API error:", exc.response.status_code)
+        print(exc.response.text)
+
+    except Exception as exc:
+        print("Request failed:", exc)
+```
+
+#### Step 6 — Run Your First Prediction
+
+```bash
+python test_api.py
+```
+
+Enter:
+
+```text
+Enter NBA player ID: 201142
+Enter game date (YYYY-MM-DD): 2025-10-21
 ```
 
 Previously verified response:
 
 ```json
 {
-  "status": "success",
-  "model": "Tuned XGBoost",
-  "player_id": "201142",
-  "game_date": "2025-10-21",
-  "player_team": "Rockets",
-  "opponent": "Thunder",
-  "predicted_points": 20.35,
-  "actual_points": 23.0,
-  "absolute_error": 2.65,
-  "inference": "AWS SageMaker Serverless"
+    "status": "success",
+    "model": "Tuned XGBoost",
+    "player_id": "201142",
+    "game_date": "2025-10-21",
+    "player_team": "Rockets",
+    "opponent": "Thunder",
+    "predicted_points": 20.35,
+    "actual_points": 23.0,
+    "absolute_error": 2.65,
+    "inference": "AWS SageMaker Serverless"
 }
 ```
 
-The API is not anonymously callable. Never commit AWS credentials, session tokens or private keys. Requests are limited to eligible historical records, not future games.
+This historical example uses Kevin Durant's game against
+the Oklahoma City Thunder.
+
+#### Step 7 — Make Additional Predictions
+
+Provide another valid NBA player ID and an eligible
+historical game date within the deployed dataset.
+
+Players must have sufficient historical appearances
+to satisfy the model's feature requirements.
+
+The current API does not provide a player-search or
+game-discovery endpoint. Consult the historical dataset,
+local dashboard or project maintainers for eligible
+player and game combinations.
+
+Upcoming-game predictions are not currently supported.
+
+#### API Response Status Codes
+
+| HTTP Status | Meaning |
+|---|---|
+| 200 | Prediction successful |
+| 400 | Invalid player ID or game date |
+| 401 / 403 | Authentication or authorization failure |
+| 404 | Eligible historical record not found |
+| 429 | Request rate limit exceeded |
+| 500 | Backend processing error |
+| 504 | Gateway timeout |
+
+#### Alternative — Existing API Client
+
+Users who have already cloned this repository can
+use the provided standalone client:
+
+```bash
+python aws/predict_nba.py
+```
+
+The client requires authorized AWS credentials and
+the API dependencies, but does not require local
+historical datasets or the trained model.
+
+#### Additional Documentation
+
+- [API Reference](docs/api_reference.md)
+- [AWS Deployment Guide](docs/aws_deployment.md)
+- [Demonstration Guide](docs/demo_guide.md)
+- [Existing API Client](aws/predict_nba.py)
+
+The API depends on the active AWS deployment.
+Requests may incur AWS charges for the deploying account.
+
+Independent external-user onboarding has not yet been
+fully verified. The authenticated API client and basic
+API validation checks have been successfully tested.
+
 
 ## Example Prediction
 
