@@ -6,6 +6,7 @@
 ![Machine Learning](https://img.shields.io/badge/Machine%20Learning-XGBoost-orange)
 ![Streamlit](https://img.shields.io/badge/Streamlit-Application-red)
 ![Tests](https://img.shields.io/badge/Tests-19%20Passed-brightgreen)
+![AWS](https://img.shields.io/badge/AWS-Serverless%20Inference-orange)
 ![License](https://img.shields.io/badge/License-MIT-green)
 
 ## Overview
@@ -16,7 +17,7 @@ The project combines historical scoring performance, shooting opportunities, pla
 
 It investigates whether machine learning can outperform conventional historical scoring averages and translates the research findings into a reusable prediction system and interactive Streamlit application.
 
-The current application supports retrospective predictions for historical NBA games.
+The current application supports retrospective predictions for historical NBA games. The default Streamlit dashboard invokes an authenticated AWS serverless prediction backend; an alternative local dashboard preserves independent research reproducibility.
 
 ## Project Highlights
 
@@ -33,6 +34,7 @@ The current application supports retrospective predictions for historical NBA ga
 - Modular Python architecture
 - 19 successfully executed automated tests
 - Interactive Streamlit dashboard
+- Verified AWS serverless inference using API Gateway, Lambda, Athena, S3 and SageMaker
 
 ## Application
 
@@ -45,7 +47,7 @@ The Streamlit application provides four interactive sections:
 | Model Performance | Evaluation metrics, model comparisons and confidence intervals |
 | Methodology | Feature engineering, research methodology, limitations and model documentation |
 
-The application loads the existing trained XGBoost pipeline without requiring model retraining.
+Both modes reuse the existing trained XGBoost pipeline without retraining. `app.py` invokes AWS for inference; `app_local.py` loads the pipeline locally without AWS access.
 
 ## Model Performance
 
@@ -163,11 +165,43 @@ The application separates data processing, feature engineering, prediction and p
 | `src/features.py` | Historical feature engineering |
 | `models/final_system.joblib` | Trained preprocessing and XGBoost pipeline |
 | `src/predict.py` | Model loading, validation and prediction |
-| `app.py` | Interactive Streamlit application |
+| `app.py` | Default Streamlit application with AWS serverless inference |
+| `app_local.py` | Standalone local Streamlit application |
 | `tests/` | Automated system verification |
 | `prepare_data.py` | Automated dataset acquisition, preparation and validation |
 
-Data processing and feature engineering produce model-ready predictors, which are passed into the pretrained prediction pipeline. The Streamlit application provides the user interface for historical inference and result visualization.
+### AWS serverless inference (default)
+
+```mermaid
+flowchart TD
+    UI[Local Streamlit dashboard] -->|Signed HTTPS POST| API[Amazon API Gateway]
+    API --> L[AWS Lambda]
+    L -->|SQL query| A[Amazon Athena]
+    A -->|Read historical predictors| S[Amazon S3]
+    L -->|Invoke with pre-game predictors| SM[Amazon SageMaker Serverless]
+    E[Amazon ECR] -. Inference image .-> SM
+    S -. Model artifact .-> SM
+    SM -->|Prediction| L
+    L -->|JSON response| API
+    API --> UI
+```
+
+| AWS component | Responsibility |
+|---|---|
+| S3 | Private processed datasets, model artifact and Athena query results |
+| Athena | Query historical player-game predictors |
+| ECR | Store the custom inference container image |
+| SageMaker Serverless | Execute the frozen Tuned XGBoost pipeline on demand |
+| Lambda | Validate inputs, query Athena, invoke SageMaker and format results |
+| API Gateway | IAM-authenticated HTTPS prediction endpoint |
+
+The deployed backend is in `us-east-2` (Ohio). The verified SageMaker endpoint uses 3,072 MB of memory, maximum concurrency 1 and no provisioned concurrency. Lambda coordinates Athena and SageMaker; Athena does not invoke SageMaker directly.
+
+The frontend runs locally and reads prepared CSVs for player/game selection, predictor display and response consistency checks. Only the player ID and game date are sent in the prediction request. Model inference and backend feature retrieval are performed in AWS, without a local model fallback. Training and historical dataset preparation were performed separately in the research environment.
+
+### Local research mode
+
+`app_local.py` uses the same prepared data and serialized pipeline on the user's computer. It does not call AWS.
 
 ## Technologies
 
@@ -188,6 +222,12 @@ Data processing and feature engineering produce model-ready predictors, which ar
 | unittest | Automated testing |
 | Jupyter Notebook | Machine learning experimentation |
 | GitHub | Source code management and documentation |
+| Boto3 / Botocore | AWS credentials and SigV4 request signing |
+| Requests | HTTPS prediction requests |
+| Docker / Amazon ECR | Inference container packaging and storage |
+| Amazon S3 / Athena | Cloud historical data storage and retrieval |
+| AWS Lambda / API Gateway | Serverless request orchestration and API |
+| Amazon SageMaker Serverless | On-demand model inference |
 
 ## Installation
 
@@ -265,19 +305,71 @@ network access and applicable dataset permissions.
 
 ## Running the Application
 
-After installing the dependencies and preparing the required historical datasets, launch the Streamlit application from the project root:
+### Option A — AWS serverless inference (default)
+
+Complete the installation and data preparation steps above. Install the [AWS CLI v2](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html) if your chosen authentication workflow requires it.
+
+Access to the deployed API requires an authorized AWS identity with `execute-api:Invoke` permission for `POST /predict`. Contact the project maintainers for access; cloning this repository does not grant AWS permission. Use temporary, least-privilege credentials, never root credentials or shared access keys.
+
+Configure your authorized AWS profile using your administrator's login instructions. For an identity configured for AWS CLI browser login, for example:
+
+```bash
+aws login --region us-east-2
+aws sts get-caller-identity --region us-east-2
+```
+
+If using a named profile, set `AWS_PROFILE` to that profile before launching Streamlit. The application uses the standard Boto3 credential provider chain. Identity verification alone does not grant API invocation permission.
 
 ```bash
 python -m streamlit run app.py
 ```
 
-Open the following address in your browser:
+Open http://localhost:8501, select Player Prediction, choose an eligible player and historical game, and click Generate prediction. The app sends a signed request to AWS and displays the returned prediction. AWS authentication failures or API errors are reported rather than falling back to local inference.
 
-http://localhost:8501
+### Option B — Local research inference (no AWS account required)
 
-Navigate to Player Prediction, select an eligible player and historical game, and generate a prediction.
+After installation and data preparation, run:
 
-The application runs locally. A publicly hosted deployment is not currently provided.
+```bash
+python -m streamlit run app_local.py
+```
+
+Open http://localhost:8501 and use the same player and game selection workflow. This version loads the pretrained model locally.
+
+Neither option is a publicly hosted website. The AWS inference service may incur charges for the deploying account, and availability depends on the maintainers keeping the resources active.
+
+## Prediction API
+
+- Method: `POST`
+- URL: `https://enictbb2dh.execute-api.us-east-2.amazonaws.com/predict`
+- Region: `us-east-2`
+- Authentication: AWS IAM / Signature Version 4 (`execute-api`)
+- Content type: `application/json`
+
+Example request body:
+
+```json
+{"player_id": "201142", "game_date": "2025-10-21"}
+```
+
+Previously verified response:
+
+```json
+{
+  "status": "success",
+  "model": "Tuned XGBoost",
+  "player_id": "201142",
+  "game_date": "2025-10-21",
+  "player_team": "Rockets",
+  "opponent": "Thunder",
+  "predicted_points": 20.35,
+  "actual_points": 23.0,
+  "absolute_error": 2.65,
+  "inference": "AWS SageMaker Serverless"
+}
+```
+
+The API is not anonymously callable. Never commit AWS credentials, session tokens or private keys. Requests are limited to eligible historical records, not future games.
 
 ## Example Prediction
 
@@ -296,7 +388,7 @@ A historical demonstration uses Kevin Durant's game against the Oklahoma City Th
 
 The prediction uses historical pre-game features. Actual points are used only for retrospective evaluation and are not supplied as a model predictor.
 
-This example was successfully reproduced using both the standalone prediction engine and the Streamlit application.
+This example was successfully reproduced using the local prediction engine, SageMaker Serverless, Lambda, authenticated API Gateway and the AWS-connected Streamlit dashboard.
 
 ## Automated Testing
 
@@ -336,6 +428,10 @@ The feature engineering module reproduced the original research predictors acros
 
 The prediction engine reproduced all 25,650 historical test predictions and the reported evaluation metrics to four decimal places.
 
+### Cloud integration verification
+
+Previously verified: local Docker inference, SageMaker Serverless inference, Athena-to-SageMaker integration, Lambda invocation, authenticated HTTPS API request and Streamlit-to-AWS prediction. These are integration checks, separate from the original 19 local automated tests. Fresh installation, negative API tests and final demonstration checks remain pending.
+
 ## Repository Structure
 
 ```text
@@ -370,6 +466,8 @@ NBA-Predictive-Analytics/
 │   └── README.md
 ├── .gitignore
 ├── app.py
+├── app_local.py
+├── prepare_data.py
 ├── LICENSE
 ├── README.md
 ├── requirements.txt
@@ -388,7 +486,9 @@ NBA-Predictive-Analytics/
 - Historical evaluation does not establish live prediction performance.
 - Upcoming-game predictions require updated data and additional feature generation functionality.
 - Aggregate bootstrap confidence intervals do not represent individual game prediction intervals.
-- Independent installation and public deployment validation remain outstanding.
+- Fresh installation of the updated repository and final API error-path validation remain outstanding.
+- AWS mode requires an authorized identity, an active deployment and local historical selection data.
+- Public website hosting is on hold.
 
 ## Roadmap
 
@@ -408,6 +508,12 @@ NBA-Predictive-Analytics/
 - [x] Automated testing
 - [x] Interactive Streamlit application
 - [x] Local historical prediction verification
+- [x] S3 and Athena historical feature retrieval
+- [x] ECR inference container and SageMaker Serverless endpoint
+- [x] Lambda and authenticated API Gateway integration
+- [x] Streamlit-to-AWS historical prediction verification
+- [ ] Publish AWS deployment source and technical documentation
+- [ ] Final updated-repository reproducibility and negative API tests
 
 ### Future Enhancements
 
@@ -425,9 +531,9 @@ NBA-Predictive-Analytics/
 
 The machine learning research workflow, trained XGBoost pipeline, reusable Python modules, automated testing suite and interactive Streamlit application have been implemented and successfully exercised in the local development environment.
 
-The project currently functions as a locally executable end-to-end historical NBA player points prediction system.
+The project provides a verified AWS serverless prediction backend with a locally executed Streamlit frontend, as well as an independent local research mode. AWS deployment source documentation and final repository validation are in progress.
 
-Public hosting, live data integration and upcoming-game prediction functionality are planned as future enhancements.
+Public hosting is on hold. Live data integration and upcoming-game prediction functionality remain future enhancements.
 
 ## Contributors
 
