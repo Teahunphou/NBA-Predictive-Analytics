@@ -4,7 +4,6 @@ This directory contains the final presentation for the NBA Predictive Analytics 
 
 ## Presentation Files
 
-- [PowerPoint Presentation](NBA_Predictive_Analytics.pptx)
 - [PDF Presentation](NBA_Predictive_Analytics.pdf)
 
 ## Presentation Topics
